@@ -57,3 +57,18 @@ The included Windows GitHub Actions workflow runs the isolated tests on pushes a
 ## References
 
 [Windows 4624](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624) · [Windows 4625](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4625) · [Windows event queries](https://learn.microsoft.com/en-us/windows/win32/wes/consuming-events)
+## Dashboard Preview
+
+![LoginWatch Security Dashboard](docs/dashboard.png)
+
+### Live Monitoring Results
+
+| Metric | Observed Value |
+|--------|---------------|
+| Successful Logons | 253 |
+| Failed Logons | 1 |
+| Security Alerts | 0 |
+| Monitoring Period | 24 Hours |
+| Dashboard Refresh | 10 Seconds |
+
+*Results captured during local Windows 11 testing.*

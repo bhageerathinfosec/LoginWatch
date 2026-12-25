@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="10">
+<title>LoginWatch · Windows logons</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header><div class="brand"><b>LW</b> LoginWatch</div><span class="pill {{ 'active' if status=='Receiving' }}">{{ status }}</span></header>
+<main>
+<div class="row"><h1>Windows logons</h1><small>Last 24 hours · Updated {{updated}} UTC · Refreshes every 10s</small></div>
+<div class="cards">
+{% for label,n,style in [('Successful logons',counts.get(4624,0),'good'),('Failed logons',counts.get(4625,0),'warn'),('Alerts for review',total,'risk')] %}
+<article class="{{style}}">{{label}}<strong>{{n}}</strong></article>
+{% endfor %}
+</div>
+<section><h2>Failed logons by hour <small>UTC · current hour partial</small></h2>
+<div class="chart">
+{% for hour,n in series %}
+<div title="{{hour}}:00 UTC · {{n}} failures"><small>{{n or '·'}}</small>
+<svg viewBox="0 0 20 100" preserveAspectRatio="none" aria-label="{{n}} failures">
+<rect x="0" y="{{100-100*n/peak}}" width="20" height="{{100*n/peak}}" rx="2"/></svg>
+<small>{{hour}}</small></div>
+{% endfor %}
+</div></section>
+<section><h2>Alerts <small>Latest 30 · verify before escalation</small></h2>
+<p>Medium at {{limit}} failures in {{seconds}} seconds. High on a matching success after at least {{limit}} failures in that window.</p>
+{% if alerts %}<div class="scroll"><table><thead><tr><th>UTC</th><th>Priority</th><th>Rule</th><th>Account</th><th>Source</th><th>Type</th><th>Record IDs</th><th>Span</th></tr></thead>
+<tbody>{% for a in alerts %}<tr><td>{{a.stamp[11:19]}}</td><td class="{{a.severity}}">{{a.severity}}</td><td>{{a.rule}}</td><td>{{a.account}}</td><td>{{a.source}}</td><td>{{a.kind}}</td><td>{{a.evidence}}</td><td>{{a.span|round(2)}}s</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">No matching alerts in the stored records.</p>{% endif %}</section>
+<section><div class="row"><h2>Event history <small>Latest 50</small></h2><nav>
+{% for key,label in [('all','All'),('4624','Success'),('4625','Failure')] %}<a href="/?show={{key}}" class="{{'selected' if mode==key}}">{{label}}</a>{% endfor %}</nav></div>
+<div class="scroll"><table><thead><tr><th>UTC</th><th>Record</th><th>Event</th><th>Account</th><th>Source</th><th>Type</th><th>Substatus</th></tr></thead>
+<tbody>{% for e in events %}<tr><td>{{e.stamp[:19]|replace('T',' ')}}</td><td>{{e.rid}}</td><td class="{{'Medium' if e.eid==4625 else 'ok'}}">{{e.eid}}</td><td>{{e.account}}</td><td>{{e.source}}</td><td>{{e.kind}}</td><td>{{e.reason}}</td></tr>
+{% else %}<tr><td colspan="7" class="empty">No matching records. Check the collector status and selected filter.</td></tr>{% endfor %}</tbody></table></div></section>
+<footer>Local Windows Security log · Private data · Missing source or account fields are excluded from correlation.</footer>
+</main></body></html>
